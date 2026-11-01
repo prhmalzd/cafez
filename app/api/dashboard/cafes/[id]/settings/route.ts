@@ -14,7 +14,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const interval = [15, 30, 60].includes(Number(body.orderSettings?.slotIntervalMinutes)) ? Number(body.orderSettings.slotIntervalMinutes) : 15;
     const capacity = Math.max(1, Math.min(100, Number(body.orderSettings?.capacityPerSlot ?? 5)));
     const admin = getSupabaseAdmin();
-    if (!admin) return NextResponse.json({ ok: true, theme, orderSettings: { ...body.orderSettings, minimumPrepMinutes: prep, slotIntervalMinutes: interval, capacityPerSlot: capacity }, mode: "demo" });
+    if (!admin) return NextResponse.json({ error: "سرویس داده پیکربندی نشده است." }, { status: 503 });
     const cafeUpdate = { name: String(body.profile?.name ?? "").slice(0, 100), short_description: String(body.profile?.shortDescription ?? "").slice(0, 240), address: String(body.profile?.address ?? "").slice(0, 500), phone: String(body.profile?.phone ?? "").slice(0, 30), neighborhood: String(body.profile?.neighborhood ?? "").slice(0, 100) };
     const [{ error: cafeError }, { error: themeError }, { error: settingsError }] = await Promise.all([
       admin.from("cafes").update(cafeUpdate).eq("id", cafeId),

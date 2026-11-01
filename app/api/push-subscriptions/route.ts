@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
     const auth = body.subscription?.keys?.auth;
     if (typeof endpoint !== "string" || typeof p256dh !== "string" || typeof auth !== "string" || !endpoint.startsWith("https://")) return NextResponse.json({ error: "اشتراک اعلان معتبر نیست." }, { status: 400 });
     const admin = getSupabaseAdmin();
-    if (!admin) return NextResponse.json({ ok: true, mode: "demo" });
+    if (!admin) return NextResponse.json({ error: "سرویس اعلان پیکربندی نشده است." }, { status: 503 });
     if (body.purpose === "staff" && typeof body.cafeId === "string") {
       const member = await requireCafeMember(body.cafeId);
       const { error } = await admin.from("push_subscriptions").upsert({ cafe_id: body.cafeId, user_id: member.userId, endpoint, p256dh, auth, purpose: "staff" }, { onConflict: "endpoint" });

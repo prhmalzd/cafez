@@ -14,7 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!(file instanceof File) || file.size === 0 || file.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) return NextResponse.json({ error: "تصویر باید JPG، PNG یا WebP و کوچک‌تر از ۲ مگابایت باشد." }, { status: 400 });
     const bytes = Buffer.from(await file.arrayBuffer());
     const admin = getSupabaseAdmin();
-    if (!admin) return NextResponse.json({ url: `data:${file.type};base64,${bytes.toString("base64")}`, mode: "demo" });
+    if (!admin) return NextResponse.json({ error: "سرویس ذخیره‌سازی پیکربندی نشده است." }, { status: 503 });
     const extension = file.type.split("/")[1].replace("jpeg", "jpg");
     const path = `${cafeId}/promotions/${randomUUID()}.${extension}`;
     const { error: uploadError } = await admin.storage.from("cafe-media").upload(path, bytes, { contentType: file.type, upsert: false });

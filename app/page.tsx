@@ -5,12 +5,14 @@ import { HomeSearch } from "@/components/home-search";
 import { OfferCard } from "@/components/offer-card";
 import { PublicShell } from "@/components/public-shell";
 import { SponsoredBanner } from "@/components/sponsored-banner";
-import { getApprovedCafes, offers } from "@/lib/data";
-import { getActivePromotions } from "@/lib/promotion-live";
+import { getActiveOffers, getActivePromotions, getApprovedCafes } from "@/lib/live-data";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const featured = getApprovedCafes().filter((cafe) => cafe.featured).slice(0, 3);
-  const sponsored = await getActivePromotions("home_hero");
+  const [cafes, offers, sponsored] = await Promise.all([getApprovedCafes(), getActiveOffers(), getActivePromotions("home_hero")]);
+  const markedFeatured = cafes.filter((cafe) => cafe.featured);
+  const featured = (markedFeatured.length ? markedFeatured : cafes).slice(0, 3);
   return (
     <PublicShell>
       <section className="hero">
@@ -20,12 +22,12 @@ export default async function HomePage() {
             <h1>کافه‌های خوب شهر، <em>یک‌جا.</em></h1>
             <p>منوی واقعی را ببین، جای تازه پیدا کن و پیشنهادهایی بگیر که واقعاً می‌توانی در کافه استفاده کنی.</p>
             <div className="hero-actions"><Link href="/cafes" className="button button-primary"><Search size={18} /> کشف کافه‌ها</Link><Link href="#offers" className="button button-outline">پیشنهادهای امروز <ArrowLeft size={17} /></Link></div>
-            <div className="hero-note"><div className="avatar-stack"><span style={{ backgroundImage: "url(/images/cafe-hero.png)" }} /><span style={{ backgroundImage: "url(/images/study-cafe.png)" }} /><span style={{ backgroundImage: "url(/images/persian-breakfast.png)" }} /></div><span>انتخاب تازه برای آدم‌های کنجکاو شهر</span></div>
+            {featured.length > 0 && <div className="hero-note"><div className="avatar-stack">{featured.map((cafe) => <span key={cafe.id} style={{ backgroundImage: `url(${cafe.cover})` }} />)}</div><span>انتخاب‌های واقعی و تاییدشده شهر</span></div>}
           </div>
           <div className="hero-visual" aria-hidden="true">
-            <div className="hero-image-main"><img src="/images/cafe-hero.png" alt="" /></div>
-            <div className="hero-float float-top"><span className="float-icon"><MapPin size={19} /></span><strong>نزدیک تو</strong><small>۶ کافه‌ی منتخب</small></div>
-            <div className="hero-float float-bottom"><span className="float-icon"><BadgePercent size={19} /></span><strong>عصرانه دونفره</strong><small>۲۵٪ تخفیف در رُستری هفت</small></div>
+            <div className="hero-image-main"><img src={featured[0]?.cover ?? "/icons/cafez.svg"} alt="" /></div>
+            {cafes.length > 0 && <div className="hero-float float-top"><span className="float-icon"><MapPin size={19} /></span><strong>کافه‌های تاییدشده</strong><small>{cafes.length.toLocaleString("fa-IR")} کافه با اطلاعات واقعی</small></div>}
+            {offers[0] && <div className="hero-float float-bottom"><span className="float-icon"><BadgePercent size={19} /></span><strong>{offers[0].title}</strong><small>{offers[0].badge} در {offers[0].cafeName}</small></div>}
           </div>
         </div>
       </section>
@@ -35,7 +37,7 @@ export default async function HomePage() {
       <section className="section">
         <div className="container">
           <div className="section-head"><div><span className="eyebrow">انتخاب‌های این هفته</span><h2>کافه‌های دوست‌داشتنی</h2></div><p>جاهایی با منوی به‌روز، اطلاعات کامل و تجربه‌ای که ارزش امتحان‌کردن دارد.</p></div>
-          <div className="grid-3">{featured.map((cafe) => <CafeCard key={cafe.id} cafe={cafe} />)}</div>
+          {featured.length ? <div className="grid-3">{featured.map((cafe) => <CafeCard key={cafe.id} cafe={cafe} />)}</div> : <div className="empty-state"><h3>هنوز کافه‌ای منتشر نشده است</h3><p>کافه‌های تاییدشده پس از ثبت اطلاعات اینجا نمایش داده می‌شوند.</p></div>}
           <div style={{ textAlign: "center", marginTop: 28 }}><Link href="/cafes" className="button button-outline">دیدن همه کافه‌ها <ArrowLeft size={17} /></Link></div>
         </div>
       </section>
@@ -43,7 +45,7 @@ export default async function HomePage() {
       <section className="section section-soft" id="offers">
         <div className="container">
           <div className="section-head"><div><span className="eyebrow">بهانه‌ای برای بیرون رفتن</span><h2>پیشنهادهای امروز</h2></div><p>کد را رایگان بگیر، در زمان مشخص به کافه برو و همان‌جا استفاده‌اش کن. بدون پرداخت آنلاین.</p></div>
-          <div className="grid-3">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}</div>
+          {offers.length ? <div className="grid-3">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}</div> : <div className="empty-state"><h3>پیشنهاد فعالی وجود ندارد</h3><p>پیشنهادهای واقعی کافه‌ها پس از فعال‌شدن اینجا نمایش داده می‌شوند.</p></div>}
         </div>
       </section>
 

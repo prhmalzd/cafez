@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authError, requireCafeMember } from "@/lib/authz";
-import { transitionDemoOrder } from "@/lib/order-store";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { PickupOrderStatus } from "@/lib/types";
 import { notifyOrderCustomer } from "@/lib/web-push";
@@ -19,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!Object.hasOwn(transitions, status)) return NextResponse.json({ error: "وضعیت معتبر نیست." }, { status: 400 });
     await requireCafeMember(cafeId);
     const admin = getSupabaseAdmin();
-    if (!admin) return NextResponse.json({ order: transitionDemoOrder(id, status, body.promisedFor, body.rejectionReason), mode: "demo" });
+    if (!admin) return NextResponse.json({ error: "سرویس داده پیکربندی نشده است." }, { status: 503 });
     const { data: current, error: readError } = await admin.from("pickup_orders").select("status,cafe_id").eq("id", id).single();
     if (readError || current.cafe_id !== cafeId) return NextResponse.json({ error: "سفارش پیدا نشد." }, { status: 404 });
     if (!transitions[current.status as PickupOrderStatus].includes(status)) return NextResponse.json({ error: "این تغییر وضعیت مجاز نیست." }, { status: 409 });
@@ -31,7 +30,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const { data, error } = await admin.from("pickup_orders").update(update).eq("id", id).eq("status", current.status).select().single();
     if (error || !data) return NextResponse.json({ error: "وضعیت سفارش هم‌زمان تغییر کرده است." }, { status: 409 });
     await notifyOrderCustomer(id);
-    return NextResponse.json({ order: data, mode: "supabase" });
+    return NextResponse.json({ order: data });
   } catch (error) {
     const auth = authError(error);
     return NextResponse.json({ error: auth?.message ?? (error instanceof Error ? error.message : "خطا در به‌روزرسانی سفارش.") }, { status: auth?.status ?? 400 });

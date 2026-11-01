@@ -32,6 +32,8 @@ export type Offer = {
   id: string;
   slug: string;
   cafeId: string;
+  cafeName?: string;
+  cafeSlug?: string;
   title: string;
   description: string;
   terms: string;

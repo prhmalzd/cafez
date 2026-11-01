@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-در حالت پیش‌فرض پروژه با داده‌های نمایشی فارسی اجرا می‌شود. برای فعال‌کردن داده‌های واقعی:
+پروژه فقط داده‌های واقعی Supabase را نمایش می‌دهد. بدون اتصال Supabase یا پیش از ثبت رکوردها، فهرست‌ها با حالت خالی نمایش داده می‌شوند:
 
 1. فایل `.env.example` را به `.env.local` کپی کنید و کلیدهای Supabase را وارد کنید.
 2. migrationهای `supabase/migrations/001_initial_schema.sql` و سپس `002_themes_orders_promotions.sql` را اجرا کنید.
@@ -25,7 +25,7 @@ npm run dev
 - `/dashboard/promotions`: درخواست جایگاه تبلیغاتی
 - `/dashboard/settings`: قالب، رنگ و تنظیمات سفارش
 - `/dashboard`: پنل مدیر کافه
-- `/admin`: پنل نمایشی مدیریت پلتفرم
+- `/admin`: پنل مدیریت پلتفرم
 
 ## بررسی کیفیت
 

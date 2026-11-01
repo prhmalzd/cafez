@@ -1,8 +1,8 @@
 import QRCode from "qrcode";
-import { getCafeBySlug } from "@/lib/data";
+import { getLiveCafeBySlug } from "@/lib/live-data";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const cafe = getCafeBySlug((await params).slug);
+  const cafe = await getLiveCafeBySlug((await params).slug);
   if (!cafe) return new Response("Not found", { status: 404 });
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const svg = await QRCode.toString(`${base}/cafes/${cafe.slug}?src=qr`, { type: "svg", width: 900, margin: 3, color: { dark: "#20332c", light: "#fffdf9" } });

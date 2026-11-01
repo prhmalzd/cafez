@@ -6,7 +6,9 @@ import { AnalyticsBeacon } from "@/components/analytics-beacon";
 import { CafeThemeSurface } from "@/components/cafe-theme-surface";
 import { MenuBrowser } from "@/components/menu-browser";
 import { PublicShell } from "@/components/public-shell";
-import { getLiveCafeBySlug } from "@/lib/cafe-live";
+import { getLiveCafeBySlug } from "@/lib/live-data";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const cafe = await getLiveCafeBySlug((await params).slug);

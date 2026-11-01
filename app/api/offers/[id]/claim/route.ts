@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { createDemoClaim } from "@/lib/claim-store";
-import { offers } from "@/lib/data";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const messages: Record<string, string> = {
@@ -11,19 +9,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { anonymousId } = await request.json().catch(() => ({}));
   if (typeof anonymousId !== "string" || anonymousId.length < 16 || anonymousId.length > 100) return NextResponse.json({ error: "شناسه دستگاه معتبر نیست." }, { status: 400 });
   const offerId = (await params).id;
-  const offer = offers.find((item) => item.id === offerId && item.status === "active");
-  if (!offer) return NextResponse.json({ error: "پیشنهاد فعال پیدا نشد." }, { status: 404 });
   try {
     const supabase = getSupabaseAdmin();
-    if (supabase) {
-      const { data, error } = await supabase.rpc("claim_offer", { p_offer_id: offerId, p_anonymous_id: anonymousId });
-      if (error) throw error;
-      const claim = Array.isArray(data) ? data[0] : data;
-      return NextResponse.json({ claim, mode: "supabase" });
-    }
-    return NextResponse.json({ claim: createDemoClaim(offer, anonymousId), mode: "demo" });
+    if (!supabase) return NextResponse.json({ error: "سرویس پیشنهادها پیکربندی نشده است." }, { status: 503 });
+    const { data, error } = await supabase.rpc("claim_offer", { p_offer_id: offerId, p_anonymous_id: anonymousId });
+    if (error) throw error;
+    const claim = Array.isArray(data) ? data[0] : data;
+    return NextResponse.json({ claim });
   } catch (error) {
-    const code = error instanceof Error ? error.message : "UNKNOWN";
-    return NextResponse.json({ error: messages[code] ?? "امکان ساخت کد وجود ندارد. دوباره تلاش کنید." }, { status: 409 });
+    const code = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String(error.message) : "UNKNOWN";
+    const message = Object.entries(messages).find(([key]) => code.includes(key))?.[1];
+    return NextResponse.json({ error: message ?? "امکان ساخت کد وجود ندارد. دوباره تلاش کنید." }, { status: 409 });
   }
 }

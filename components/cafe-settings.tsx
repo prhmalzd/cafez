@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Download, Palette, Save, ShoppingBag } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { defaultCafeTheme, sanitizeTheme, themeStyle } from "@/lib/themes";
 import type { Cafe, CafeTheme, OrderSettings } from "@/lib/types";
 
@@ -20,21 +20,12 @@ export function CafeSettings({ cafe }: { cafe: Cafe }) {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem(`cafez:theme:${cafe.id}`);
-    const savedOrders = localStorage.getItem(`cafez:order-settings:${cafe.id}`);
-    if (savedTheme) { try { setTheme(sanitizeTheme(JSON.parse(savedTheme))); } catch {} }
-    if (savedOrders) { try { setOrderSettings({ ...defaults, ...JSON.parse(savedOrders) }); } catch {} }
-  }, [cafe.id]);
-
   async function save(event: FormEvent) {
     event.preventDefault(); setSaving(true); setNotice("");
     try {
       const response = await fetch(`/api/dashboard/cafes/${cafe.id}/settings`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ profile, theme, orderSettings }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "ذخیره انجام نشد.");
-      localStorage.setItem(`cafez:theme:${cafe.id}`, JSON.stringify(result.theme));
-      localStorage.setItem(`cafez:order-settings:${cafe.id}`, JSON.stringify(result.orderSettings));
       setTheme(result.theme); setOrderSettings(result.orderSettings); setNotice("تنظیمات ذخیره شد و روی صفحه کافه اعمال می‌شود.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "ذخیره انجام نشد."); }
     finally { setSaving(false); }

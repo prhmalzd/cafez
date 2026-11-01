@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authError, requireAdmin } from "@/lib/authz";
-import { updateDemoPromotion } from "@/lib/promotion-store";
-import { listDemoPromotions } from "@/lib/promotion-store";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -12,12 +10,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const allowed = new Set(["scheduled", "active", "paused", "completed", "rejected"]);
     if (!allowed.has(body.status)) return NextResponse.json({ error: "وضعیت معتبر نیست." }, { status: 400 });
     const admin = getSupabaseAdmin();
-    if (!admin) {
-      const target = listDemoPromotions().find((item) => item.id === id);
-      if (!target) return NextResponse.json({ error: "درخواست پیدا نشد." }, { status: 404 });
-      if (body.status === "active" && listDemoPromotions().filter((item) => item.id !== id && item.placement === target.placement && item.status === "active" && item.startsAt < target.endsAt && item.endsAt > target.startsAt).length >= 3) return NextResponse.json({ error: "ظرفیت این جایگاه در هفته انتخابی تکمیل است." }, { status: 409 });
-      return NextResponse.json({ promotion: updateDemoPromotion(id, { status: body.status }), mode: "demo" });
-    }
+    if (!admin) return NextResponse.json({ error: "سرویس داده پیکربندی نشده است." }, { status: 503 });
     if (body.status === "active") {
       const { data: target } = await admin.from("promotions").select("placement,starts_at,ends_at").eq("id", id).single();
       if (!target) return NextResponse.json({ error: "درخواست پیدا نشد." }, { status: 404 });

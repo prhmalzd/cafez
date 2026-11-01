@@ -11,10 +11,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const itemCount = body.categories.reduce((total: number, category: { items?: unknown[] }) => total + (Array.isArray(category.items) ? category.items.length : 0), 0);
     if (itemCount > 1000) return NextResponse.json({ error: "تعداد آیتم‌های منو بیش از حد مجاز است." }, { status: 400 });
     const admin = getSupabaseAdmin();
-    if (!admin) return NextResponse.json({ ok: true, mode: "demo" });
+    if (!admin) return NextResponse.json({ error: "سرویس داده پیکربندی نشده است." }, { status: 503 });
     const { error } = await admin.rpc("replace_cafe_menu", { p_cafe_id: cafeId, p_categories: body.categories });
     if (error) throw error;
-    return NextResponse.json({ ok: true, mode: "supabase" });
+    return NextResponse.json({ ok: true });
   } catch (error) {
     const auth = authError(error);
     return NextResponse.json({ error: auth?.message ?? "ذخیره منو انجام نشد." }, { status: auth?.status ?? 500 });

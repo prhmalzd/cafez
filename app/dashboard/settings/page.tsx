@@ -1,8 +1,10 @@
 import { CafeSettings } from "@/components/cafe-settings";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { getManagedCafe } from "@/lib/cafe-live";
+import { getManagedCafeOrRedirect } from "@/lib/live-data";
+
+export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const cafe = await getManagedCafe();
+  const cafe = await getManagedCafeOrRedirect();
   return <DashboardShell><CafeSettings cafe={cafe} /></DashboardShell>;
 }
