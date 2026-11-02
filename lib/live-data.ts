@@ -18,7 +18,7 @@ function relationArray(value: unknown): Record<string, unknown>[] {
 }
 
 function priceRange(value: unknown): PriceRange {
-  return value === "اقتصادی" || value === "ویژه" ? value : "متوسط";
+  return value === "اقتصادی" || value === "متوسط" || value === "ویژه" ? value : "";
 }
 
 export function mapCafeRecord(record: Record<string, unknown>, offerIds: string[] = []): Cafe {
@@ -62,21 +62,21 @@ export function mapCafeRecord(record: Record<string, unknown>, offerIds: string[
 
   return {
     id: String(record.id),
-    slug: String(record.slug),
-    name: String(record.name),
+    slug: String(record.slug ?? ""),
+    name: String(record.name ?? ""),
     shortDescription: String(record.short_description ?? ""),
     description: String(record.description ?? ""),
     neighborhood: String(record.neighborhood ?? ""),
     address: String(record.address ?? ""),
-    type: String(record.cafe_type ?? "کافه"),
+    type: String(record.cafe_type ?? ""),
     priceRange: priceRange(record.price_range),
-    cover: record.cover_url ? String(record.cover_url) : "/icons/cafez.svg",
-    logo: record.logo_url ? String(record.logo_url) : "/icons/cafez.svg",
+    cover: record.cover_url ? String(record.cover_url) : "",
+    logo: record.logo_url ? String(record.logo_url) : "",
     gallery,
     phone: String(record.phone ?? ""),
     instagram: record.instagram_url ? String(record.instagram_url) : undefined,
     website: record.website_url ? String(record.website_url) : undefined,
-    mapUrl: record.map_url ? String(record.map_url) : "#",
+    mapUrl: record.map_url ? String(record.map_url) : "",
     amenities: Array.isArray(record.amenities) ? record.amenities.map(String) : [],
     hours,
     menu: categories,

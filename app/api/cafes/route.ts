@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().slice(0, max);
@@ -10,22 +11,22 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "برای ثبت کافه ابتدا وارد حساب مدیر شوید." }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   const name = clean(body.name, 100);
-  const slug = clean(body.slug, 80).toLowerCase();
+  const requestedSlug = clean(body.slug, 80).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+  const slug = requestedSlug || `cafe-${randomUUID()}`;
   const neighborhood = clean(body.neighborhood, 100);
   const address = clean(body.address, 500);
   const phone = clean(body.phone, 30);
-  const type = clean(body.type, 100) || "کافه";
+  const type = clean(body.type, 100);
   const shortDescription = clean(body.shortDescription, 240);
   const instagram = clean(body.instagram, 300);
-  if (name.length < 2 || !/^[a-z0-9-]+$/.test(slug) || !neighborhood || !address || !phone) return NextResponse.json({ error: "نام، شناسه انگلیسی، محله، نشانی و تلفن را کامل وارد کنید." }, { status: 400 });
   const { data: cafeId, error } = await supabase.rpc("submit_cafe", {
-    p_name: name,
+    p_name: name || null,
     p_slug: slug,
-    p_neighborhood: neighborhood,
-    p_address: address,
-    p_phone: phone,
-    p_type: type,
-    p_short_description: shortDescription,
+    p_neighborhood: neighborhood || null,
+    p_address: address || null,
+    p_phone: phone || null,
+    p_type: type || null,
+    p_short_description: shortDescription || null,
   });
   if (error || !cafeId) return NextResponse.json({ error: error?.message.includes("duplicate") ? "این شناسه قبلاً استفاده شده است." : "ثبت کافه انجام نشد." }, { status: 400 });
   await Promise.all([

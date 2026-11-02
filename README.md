@@ -12,7 +12,7 @@ npm run dev
 پروژه فقط داده‌های واقعی Supabase را نمایش می‌دهد. بدون اتصال Supabase یا پیش از ثبت رکوردها، فهرست‌ها با حالت خالی نمایش داده می‌شوند:
 
 1. فایل `.env.example` را به `.env.local` کپی کنید و کلیدهای Supabase را وارد کنید.
-2. migrationهای `supabase/migrations/001_initial_schema.sql` و سپس `002_themes_orders_promotions.sql` را اجرا کنید.
+2. migrationهای پوشه `supabase/migrations` را به‌ترتیب شماره اجرا کنید. اگر دیتابیس قبلاً ساخته شده، migration شماره `003` را نیز روی پروژه زنده اجرا کنید.
 3. bucket عمومی `cafe-media` را در Supabase Storage بسازید.
 
 ## مسیرهای اصلی

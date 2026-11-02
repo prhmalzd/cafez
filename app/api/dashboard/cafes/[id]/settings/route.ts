@@ -15,7 +15,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const capacity = Math.max(1, Math.min(100, Number(body.orderSettings?.capacityPerSlot ?? 5)));
     const admin = getSupabaseAdmin();
     if (!admin) return NextResponse.json({ error: "سرویس داده پیکربندی نشده است." }, { status: 503 });
-    const cafeUpdate = { name: String(body.profile?.name ?? "").slice(0, 100), short_description: String(body.profile?.shortDescription ?? "").slice(0, 240), address: String(body.profile?.address ?? "").slice(0, 500), phone: String(body.profile?.phone ?? "").slice(0, 30), neighborhood: String(body.profile?.neighborhood ?? "").slice(0, 100) };
+    const optionalText = (value: unknown, max: number) => String(value ?? "").trim().slice(0, max) || null;
+    const cafeUpdate = { name: optionalText(body.profile?.name, 100), short_description: optionalText(body.profile?.shortDescription, 240), address: optionalText(body.profile?.address, 500), phone: optionalText(body.profile?.phone, 30), neighborhood: optionalText(body.profile?.neighborhood, 100) };
     const [{ error: cafeError }, { error: themeError }, { error: settingsError }] = await Promise.all([
       admin.from("cafes").update(cafeUpdate).eq("id", cafeId),
       admin.from("cafe_themes").upsert({ cafe_id: cafeId, preset: theme.preset, primary_color: theme.primaryColor, accent_color: theme.accentColor, mode: theme.mode, font: theme.font, tier: theme.tier }),

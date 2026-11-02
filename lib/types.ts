@@ -1,5 +1,5 @@
 export type CafeStatus = "draft" | "pending_review" | "approved" | "suspended" | "rejected";
-export type PriceRange = "اقتصادی" | "متوسط" | "ویژه";
+export type PriceRange = "" | "اقتصادی" | "متوسط" | "ویژه";
 
 export type BusinessHours = {
   day: number;

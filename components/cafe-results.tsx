@@ -12,7 +12,7 @@ export function CafeResults({ cafes, initialQuery = "", initialOpen = false, ini
   const [offersOnly, setOffersOnly] = useState(initialOffer);
   const [neighborhood, setNeighborhood] = useState("");
   const [amenity, setAmenity] = useState(initialAmenity);
-  const neighborhoods = [...new Set(cafes.map((cafe) => cafe.neighborhood))];
+  const neighborhoods = [...new Set(cafes.map((cafe) => cafe.neighborhood).filter(Boolean))];
   const amenities = [...new Set(cafes.flatMap((cafe) => cafe.amenities))];
 
   const results = useMemo(() => cafes.filter((cafe) => {

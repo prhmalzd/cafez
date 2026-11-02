@@ -13,6 +13,7 @@ export default async function HomePage() {
   const [cafes, offers, sponsored] = await Promise.all([getApprovedCafes(), getActiveOffers(), getActivePromotions("home_hero")]);
   const markedFeatured = cafes.filter((cafe) => cafe.featured);
   const featured = (markedFeatured.length ? markedFeatured : cafes).slice(0, 3);
+  const heroCover = featured.find((cafe) => cafe.cover)?.cover;
   return (
     <PublicShell>
       <section className="hero">
@@ -22,12 +23,12 @@ export default async function HomePage() {
             <h1>کافه‌های خوب شهر، <em>یک‌جا.</em></h1>
             <p>منوی واقعی را ببین، جای تازه پیدا کن و پیشنهادهایی بگیر که واقعاً می‌توانی در کافه استفاده کنی.</p>
             <div className="hero-actions"><Link href="/cafes" className="button button-primary"><Search size={18} /> کشف کافه‌ها</Link><Link href="#offers" className="button button-outline">پیشنهادهای امروز <ArrowLeft size={17} /></Link></div>
-            {featured.length > 0 && <div className="hero-note"><div className="avatar-stack">{featured.map((cafe) => <span key={cafe.id} style={{ backgroundImage: `url(${cafe.cover})` }} />)}</div><span>انتخاب‌های واقعی و تاییدشده شهر</span></div>}
+            {featured.some((cafe) => cafe.cover) && <div className="hero-note"><div className="avatar-stack">{featured.filter((cafe) => cafe.cover).map((cafe) => <span key={cafe.id} style={{ backgroundImage: `url(${cafe.cover})` }} />)}</div><span>انتخاب‌های واقعی و تاییدشده شهر</span></div>}
           </div>
           <div className="hero-visual" aria-hidden="true">
-            <div className="hero-image-main"><img src={featured[0]?.cover ?? "/icons/cafez.svg"} alt="" /></div>
+            {heroCover && <div className="hero-image-main"><img src={heroCover} alt="" /></div>}
             {cafes.length > 0 && <div className="hero-float float-top"><span className="float-icon"><MapPin size={19} /></span><strong>کافه‌های تاییدشده</strong><small>{cafes.length.toLocaleString("fa-IR")} کافه با اطلاعات واقعی</small></div>}
-            {offers[0] && <div className="hero-float float-bottom"><span className="float-icon"><BadgePercent size={19} /></span><strong>{offers[0].title}</strong><small>{offers[0].badge} در {offers[0].cafeName}</small></div>}
+            {offers[0] && <div className="hero-float float-bottom"><span className="float-icon"><BadgePercent size={19} /></span><strong>{offers[0].title}</strong>{[offers[0].badge, offers[0].cafeName].filter(Boolean).length > 0 && <small>{[offers[0].badge, offers[0].cafeName].filter(Boolean).join(" · ")}</small>}</div>}
           </div>
         </div>
       </section>
