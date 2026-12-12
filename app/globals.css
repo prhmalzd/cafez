@@ -496,3 +496,32 @@ img { display: block; max-width: 100%; }
   .mobile-nav a { padding: 12px; border-bottom: 1px solid var(--line); }
   .mobile-nav a:last-child { border: 0; }
 }
+
+.discovery-home { padding-block: 1.5rem 5rem; }
+.discovery-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.25rem; background: #35271f; color: #fff6ea; }
+.discovery-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.discovery-title { display: flex; min-height: clamp(16rem, 36vw, 31rem); flex-direction: column; justify-content: end; align-items: start; padding: clamp(1.4rem, 5vw, 4rem); background: linear-gradient(0deg, #20140ee8, transparent 85%); }
+.discovery-title h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); line-height: 1.15; margin: 0 0 1rem; }
+.discovery-title a { border-bottom: 1px solid currentColor; }
+.discovery-hero .sponsored-banner { margin: 0; }
+.discovery-section { margin-block-start: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 6rem; }
+.discovery-section h2 { font-size: clamp(1.6rem, 3vw, 2.5rem); margin: 0 0 1.2rem; }
+.discovery-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.discovery-product { display: flex; flex-direction: column; justify-content: end; min-height: 7rem; border: 1px solid #a77f6338; border-radius: 1rem; overflow: hidden; }
+.discovery-product img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+.discovery-product div, .discovery-menu-link { padding: .85rem 1rem; }
+.discovery-product h3 { margin: .2rem 0; }
+.discovery-product small { opacity: .75; }
+.discovery-menu-link { display: block; border-top: 1px solid #a77f6338; font-weight: 700; }
+.discovery-empty { display: flex; align-items: center; gap: .6rem; padding-block: .75rem; }
+
+.product-editor-fields { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.menu-admin-section .table-actions button { min-height: 2.5rem; }
+
+@media (max-width: 560px) {
+  .menu-admin-section .table { min-width: 0; }
+  .menu-admin-section .table th,
+  .menu-admin-section .table td { padding-inline: .35rem; }
+  .menu-admin-section .table-actions { gap: .25rem; }
+  .discovery-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/vazirmatn";
 import "./globals.css";
+import "./guide.css";
 import { PwaRegistration } from "@/components/pwa-registration";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

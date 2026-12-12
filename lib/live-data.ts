@@ -77,6 +77,7 @@ export function mapCafeRecord(record: Record<string, unknown>, offerIds: string[
     instagram: record.instagram_url ? String(record.instagram_url) : undefined,
     website: record.website_url ? String(record.website_url) : undefined,
     mapUrl: record.map_url ? String(record.map_url) : "",
+    atmosphere: Array.isArray(record.atmosphere) ? record.atmosphere.map(String) : [],
     amenities: Array.isArray(record.amenities) ? record.amenities.map(String) : [],
     hours,
     menu: categories,
@@ -281,4 +282,19 @@ export async function getAdminData() {
     })) as Promotion[],
     amenities: amenitiesResult.data ?? [],
   };
+}
+
+export async function getNewestProducts() {
+  const admin = getSupabaseAdmin();
+  if (!admin) return [];
+  const { data } = await admin.from("menu_items")
+    .select("id,name,price_toman,image_url,cafes!inner(name,slug,status),menu_categories!inner(is_active)")
+    .eq("is_available", true)
+    .eq("cafes.status", "approved")
+    .eq("menu_categories.is_active", true)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(12)
+    .returns<Array<{ id: string; name: string; price_toman: number; image_url: string | null; cafes: { name: string; slug: string } }>>();
+  return data ?? [];
 }

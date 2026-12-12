@@ -65,6 +65,7 @@ export type Cafe = {
   instagram?: string;
   website?: string;
   mapUrl: string;
+  atmosphere?: string[];
   amenities: string[];
   hours: BusinessHours[];
   menu: MenuCategory[];
